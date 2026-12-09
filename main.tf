@@ -218,31 +218,48 @@ resource "aws_bedrockagentcore_harness" "bedrockagentcore_harnesses" {
       dynamic "bedrock_model_config" {
         for_each = model.value.bedrock_model_config != null ? model.value.bedrock_model_config : []
         content {
-          max_tokens  = bedrock_model_config.value.max_tokens
-          model_id    = bedrock_model_config.value.model_id
-          temperature = bedrock_model_config.value.temperature
-          top_p       = bedrock_model_config.value.top_p
+          additional_params = bedrock_model_config.value.additional_params
+          api_format        = bedrock_model_config.value.api_format
+          max_tokens        = bedrock_model_config.value.max_tokens
+          model_id          = bedrock_model_config.value.model_id
+          temperature       = bedrock_model_config.value.temperature
+          top_p             = bedrock_model_config.value.top_p
         }
       }
       dynamic "gemini_model_config" {
         for_each = model.value.gemini_model_config != null ? model.value.gemini_model_config : []
         content {
-          api_key_arn = gemini_model_config.value.api_key_arn
-          max_tokens  = gemini_model_config.value.max_tokens
-          model_id    = gemini_model_config.value.model_id
-          temperature = gemini_model_config.value.temperature
-          top_k       = gemini_model_config.value.top_k
-          top_p       = gemini_model_config.value.top_p
+          additional_params = gemini_model_config.value.additional_params
+          api_key_arn       = gemini_model_config.value.api_key_arn
+          max_tokens        = gemini_model_config.value.max_tokens
+          model_id          = gemini_model_config.value.model_id
+          temperature       = gemini_model_config.value.temperature
+          top_k             = gemini_model_config.value.top_k
+          top_p             = gemini_model_config.value.top_p
+        }
+      }
+      dynamic "litellm_model_config" {
+        for_each = model.value.litellm_model_config != null ? model.value.litellm_model_config : []
+        content {
+          additional_params = litellm_model_config.value.additional_params
+          api_base          = litellm_model_config.value.api_base
+          api_key_arn       = litellm_model_config.value.api_key_arn
+          max_tokens        = litellm_model_config.value.max_tokens
+          model_id          = litellm_model_config.value.model_id
+          temperature       = litellm_model_config.value.temperature
+          top_p             = litellm_model_config.value.top_p
         }
       }
       dynamic "openai_model_config" {
         for_each = model.value.openai_model_config != null ? model.value.openai_model_config : []
         content {
-          api_key_arn = openai_model_config.value.api_key_arn
-          max_tokens  = openai_model_config.value.max_tokens
-          model_id    = openai_model_config.value.model_id
-          temperature = openai_model_config.value.temperature
-          top_p       = openai_model_config.value.top_p
+          additional_params = openai_model_config.value.additional_params
+          api_format        = openai_model_config.value.api_format
+          api_key_arn       = openai_model_config.value.api_key_arn
+          max_tokens        = openai_model_config.value.max_tokens
+          model_id          = openai_model_config.value.model_id
+          temperature       = openai_model_config.value.temperature
+          top_p             = openai_model_config.value.top_p
         }
       }
     }
@@ -251,7 +268,33 @@ resource "aws_bedrockagentcore_harness" "bedrockagentcore_harnesses" {
   dynamic "skill" {
     for_each = each.value.skill != null ? each.value.skill : []
     content {
+      dynamic "aws_skills" {
+        for_each = skill.value.aws_skills != null ? skill.value.aws_skills : []
+        content {
+          paths = aws_skills.value.paths
+        }
+      }
+      dynamic "git" {
+        for_each = skill.value.git != null ? skill.value.git : []
+        content {
+          dynamic "auth" {
+            for_each = git.value.auth != null ? git.value.auth : []
+            content {
+              credential_arn = auth.value.credential_arn
+              username       = auth.value.username
+            }
+          }
+          path = git.value.path
+          url  = git.value.url
+        }
+      }
       path = skill.value.path
+      dynamic "s3" {
+        for_each = skill.value.s3 != null ? skill.value.s3 : []
+        content {
+          uri = s3.value.uri
+        }
+      }
     }
   }
 
@@ -259,6 +302,15 @@ resource "aws_bedrockagentcore_harness" "bedrockagentcore_harnesses" {
     for_each = each.value.system_prompt != null ? each.value.system_prompt : []
     content {
       text = system_prompt.value.text
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      update = timeouts.value.update
     }
   }
 

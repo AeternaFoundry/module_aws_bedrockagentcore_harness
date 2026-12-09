@@ -91,27 +91,54 @@ Optional:
             - strategies (optional)
     - model (block):
         - bedrock_model_config (optional, block):
+            - additional_params (optional)
+            - api_format (optional)
             - max_tokens (optional)
             - model_id (required)
             - temperature (optional)
             - top_p (optional)
         - gemini_model_config (optional, block):
+            - additional_params (optional)
             - api_key_arn (required)
             - max_tokens (optional)
             - model_id (required)
             - temperature (optional)
             - top_k (optional)
             - top_p (optional)
+        - litellm_model_config (optional, block):
+            - additional_params (optional)
+            - api_base (optional)
+            - api_key_arn (optional)
+            - max_tokens (optional)
+            - model_id (required)
+            - temperature (optional)
+            - top_p (optional)
         - openai_model_config (optional, block):
+            - additional_params (optional)
+            - api_format (optional)
             - api_key_arn (required)
             - max_tokens (optional)
             - model_id (required)
             - temperature (optional)
             - top_p (optional)
     - skill (block):
-        - path (required)
+        - aws_skills (optional, block):
+            - paths (optional)
+        - git (optional, block):
+            - auth (optional, block):
+                - credential_arn (required)
+                - username (optional)
+            - path (optional)
+            - url (required)
+        - path (optional)
+        - s3 (optional, block):
+            - uri (required)
     - system_prompt (block):
-        - text (required)
+        - text (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
     - tool (block):
         - config (optional, block):
             - agentcore_browser (optional, block):
@@ -267,33 +294,66 @@ EOT
     })))
     model = optional(list(object({
       bedrock_model_config = optional(list(object({
-        max_tokens  = optional(number)
-        model_id    = string
-        temperature = optional(number)
-        top_p       = optional(number)
+        additional_params = optional(string)
+        api_format        = optional(string)
+        max_tokens        = optional(number)
+        model_id          = string
+        temperature       = optional(number)
+        top_p             = optional(number)
       })))
       gemini_model_config = optional(list(object({
-        api_key_arn = string
-        max_tokens  = optional(number)
-        model_id    = string
-        temperature = optional(number)
-        top_k       = optional(number)
-        top_p       = optional(number)
+        additional_params = optional(string)
+        api_key_arn       = string
+        max_tokens        = optional(number)
+        model_id          = string
+        temperature       = optional(number)
+        top_k             = optional(number)
+        top_p             = optional(number)
+      })))
+      litellm_model_config = optional(list(object({
+        additional_params = optional(string)
+        api_base          = optional(string)
+        api_key_arn       = optional(string)
+        max_tokens        = optional(number)
+        model_id          = string
+        temperature       = optional(number)
+        top_p             = optional(number)
       })))
       openai_model_config = optional(list(object({
-        api_key_arn = string
-        max_tokens  = optional(number)
-        model_id    = string
-        temperature = optional(number)
-        top_p       = optional(number)
+        additional_params = optional(string)
+        api_format        = optional(string)
+        api_key_arn       = string
+        max_tokens        = optional(number)
+        model_id          = string
+        temperature       = optional(number)
+        top_p             = optional(number)
       })))
     })))
     skill = optional(list(object({
-      path = string
+      aws_skills = optional(list(object({
+        paths = optional(list(string))
+      })))
+      git = optional(list(object({
+        auth = optional(list(object({
+          credential_arn = string
+          username       = optional(string)
+        })))
+        path = optional(string)
+        url  = string
+      })))
+      path = optional(string)
+      s3 = optional(list(object({
+        uri = string
+      })))
     })))
     system_prompt = optional(list(object({
-      text = string
+      text = optional(string)
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
     tool = optional(list(object({
       config = optional(list(object({
         agentcore_browser = optional(list(object({
